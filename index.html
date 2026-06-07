@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0c">
+<title>The Iron Grimoire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0c;
+    --bg-2:#101015;
+    --panel:#15151b;
+    --panel-2:#1b1b22;
+    --line:#2a2a33;
+    --ink:#d9d3c4;
+    --ink-dim:#8a857a;
+    --ink-faint:#5a564e;
+    --silver:#c8c2b2;
+    --gold:#b8975a;
+    --gold-bright:#d8b878;
+    --blood:#8c2b2b;
+    --blood-bright:#b84545;
+    --beat:#6e8c4a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Cormorant Garamond',Georgia,serif;
+    font-size:18px;
+    line-height:1.4;
+    min-height:100vh;
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(184,151,90,0.06), transparent 45%),
+      radial-gradient(circle at 90% 100%, rgba(140,43,43,0.07), transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px 80px;}
+
+  /* Header */
+  header{text-align:center;padding:34px 0 18px;position:relative;}
+  .crest{font-size:30px;color:var(--gold);letter-spacing:6px;line-height:1;margin-bottom:6px;opacity:.85;}
+  h1{
+    font-family:'Cinzel',serif;font-weight:700;
+    font-size:clamp(26px,7vw,40px);
+    margin:0;letter-spacing:3px;
+    color:var(--silver);
+    text-shadow:0 2px 14px rgba(0,0,0,.6);
+  }
+  .subtitle{
+    font-style:italic;color:var(--ink-dim);
+    font-size:16px;letter-spacing:.5px;margin-top:4px;
+  }
+  .rule{
+    height:1px;margin:18px auto 0;max-width:420px;
+    background:linear-gradient(90deg,transparent,var(--gold) 35%,var(--gold) 65%,transparent);
+    opacity:.5;
+  }
+
+  /* Day selector */
+  .days{display:flex;gap:8px;margin:22px 0 8px;}
+  .day-btn{
+    flex:1;background:var(--panel);border:1px solid var(--line);
+    color:var(--ink-dim);font-family:'Cinzel',serif;font-weight:600;
+    padding:14px 6px 11px;border-radius:3px;cursor:pointer;
+    text-align:center;letter-spacing:1px;transition:all .18s ease;
+    position:relative;overflow:hidden;
+  }
+  .day-btn .glyph{display:block;font-size:21px;color:var(--gold);opacity:.55;margin-bottom:3px;transition:all .18s ease;}
+  .day-btn .lbl{display:block;font-size:11px;letter-spacing:1.5px;}
+  .day-btn small{display:block;font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:12px;color:var(--ink-faint);letter-spacing:0;text-transform:none;margin-top:3px;}
+  .day-btn:hover{border-color:var(--gold);color:var(--ink);}
+  .day-btn.active{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border-color:var(--gold);color:var(--silver);
+    box-shadow:0 0 18px rgba(184,151,90,.12),inset 0 1px 0 rgba(216,184,120,.15);
+  }
+  .day-btn.active .glyph{opacity:1;color:var(--gold-bright);}
+
+  /* Exercise card */
+  .ex{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:4px;margin-top:14px;padding:16px 16px 6px;
+    position:relative;
+  }
+  .ex::before{
+    content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;
+    background:linear-gradient(180deg,var(--gold),transparent);opacity:.5;border-radius:2px;
+  }
+  .ex-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .ex-name{font-family:'Cinzel',serif;font-weight:600;font-size:18px;color:var(--silver);letter-spacing:.5px;}
+  .ex-target{font-style:italic;color:var(--gold);font-size:15px;white-space:nowrap;}
+  .ex-note{font-style:italic;color:var(--ink-dim);font-size:14.5px;margin:3px 0 2px;line-height:1.35;}
+  .last{
+    font-size:13.5px;color:var(--ink-faint);margin:6px 0 2px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .last b{color:var(--silver);font-weight:600;}
+
+  /* Set rows */
+  .sets{margin-top:8px;}
+  .set-row{display:flex;align-items:center;gap:8px;padding:5px 0;}
+  .set-no{
+    width:30px;height:30px;flex:0 0 30px;border-radius:50%;
+    border:1px solid var(--line);color:var(--gold);
+    font-family:'Cinzel',serif;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .field{position:relative;flex:1;}
+  .field input{
+    width:100%;background:var(--bg-2);border:1px solid var(--line);
+    color:var(--ink);font-family:'Cormorant Garamond',serif;font-size:17px;
+    padding:9px 10px 9px 12px;border-radius:3px;text-align:center;
+  }
+  .field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(184,151,90,.12);}
+  .field input::placeholder{color:var(--ink-faint);font-style:italic;}
+  .field .unit{
+    position:absolute;right:9px;top:50%;transform:translateY(-50%);
+    font-size:12px;color:var(--ink-faint);font-style:italic;pointer-events:none;letter-spacing:.5px;
+  }
+  .set-row.beaten .field input{border-color:var(--beat);}
+  .ex.bw .field.w{display:none;}
+
+  /* Footer actions */
+  .actions{margin-top:24px;display:flex;gap:10px;}
+  .btn{
+    flex:1;font-family:'Cinzel',serif;font-weight:600;letter-spacing:1.5px;
+    padding:15px;border-radius:3px;cursor:pointer;font-size:13px;
+    border:1px solid var(--gold);background:transparent;color:var(--gold-bright);
+    transition:all .18s ease;
+  }
+  .btn:hover{background:rgba(184,151,90,.1);}
+  .btn.primary{
+    background:linear-gradient(180deg,#3a2f1a,#241c10);
+    box-shadow:inset 0 1px 0 rgba(216,184,120,.2);color:var(--gold-bright);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#46391f,#2a2113);}
+  .btn.ghost{border-color:var(--line);color:var(--ink-dim);}
+  .btn.ghost:hover{border-color:var(--ink-dim);color:var(--ink);background:transparent;}
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:transl(-50%,30px);
+    transform:translateX(-50%) translateY(40px);
+    background:var(--panel-2);border:1px solid var(--gold);
+    color:var(--gold-bright);padding:12px 24px;border-radius:4px;
+    font-family:'Cinzel',serif;font-size:13px;letter-spacing:1px;
+    opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* Log / history */
+  .section-label{
+    font-family:'Cinzel',serif;color:var(--ink-dim);font-size:12px;
+    letter-spacing:3px;text-align:center;margin:36px 0 4px;
+  }
+  .log-entry{
+    background:var(--panel);border:1px solid var(--line);border-radius:4px;
+    padding:13px 15px;margin-top:10px;
+  }
+  .log-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:7px;}
+  .log-day{font-family:'Cinzel',serif;color:var(--silver);font-size:15px;letter-spacing:1px;}
+  .log-date{font-style:italic;color:var(--ink-faint);font-size:13px;}
+  .log-line{font-size:15px;color:var(--ink-dim);padding:2px 0;display:flex;justify-content:space-between;gap:10px;}
+  .log-line span:first-child{color:var(--ink);}
+  .empty{text-align:center;color:var(--ink-faint);font-style:italic;padding:24px 0;font-size:15px;}
+  .del{background:none;border:none;color:var(--blood-bright);font-size:18px;cursor:pointer;opacity:.6;padding:0 4px;}
+  .del:hover{opacity:1;}
+
+  footer{text-align:center;color:var(--ink-faint);font-style:italic;font-size:13px;margin-top:34px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crest">&#9670;</div>
+    <h1>The Iron Grimoire</h1>
+    <div class="subtitle">a codex of strength · log thy labors</div>
+    <div class="rule"></div>
+  </header>
+
+  <div class="days" id="days"></div>
+  <div id="cards"></div>
+
+  <div class="actions">
+    <button class="btn ghost" id="clearBtn">Clear Inputs</button>
+    <button class="btn primary" id="saveBtn">Inscribe Session</button>
+  </div>
+
+  <div class="section-label" id="logLabel">&#10022; THE RECKONING &#10022;</div>
+  <div id="log"></div>
+
+  <footer>
+    Progressive overload is the rite. When you crown the top of the rep range<br>on all sets, raise the iron next time.
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- safe storage (works on GitHub Pages via localStorage;
+   falls back to in-memory inside sandboxed previews) ---------- */
+const store = (() => {
+  let mem = {}, ok = true;
+  try { localStorage.setItem('__ig_test','1'); localStorage.removeItem('__ig_test'); }
+  catch(e){ ok = false; }
+  return {
+    get(k){ try { return ok ? localStorage.getItem(k) : (mem[k] ?? null); } catch(e){ return mem[k] ?? null; } },
+    set(k,v){ try { ok ? localStorage.setItem(k,v) : (mem[k]=v); } catch(e){ mem[k]=v; } }
+  };
+})();
+
+const KEY = 'iron_grimoire_sessions';
+const loadSessions = () => { try { return JSON.parse(store.get(KEY)) || []; } catch(e){ return []; } };
+const saveSessions = (s) => store.set(KEY, JSON.stringify(s));
+
+/* ---------- the program ---------- */
+const PROGRAM = {
+  A:{ glyph:'&#9788;', label:'DAY A', sub:'Chest · Biceps · Core', exercises:[
+    {id:'a1',name:'Dumbbell Floor Press',sets:3,target:'8–12 reps',type:'w',note:'Lie on the floor, press up. Use a bench on an incline if you have one — hits upper chest.'},
+    {id:'a2',name:'Dumbbell Flye',sets:3,target:'10–12 reps',type:'w',note:'Arms slightly bent, open wide like a reverse hug. Feel the stretch across the chest.'},
+    {id:'a3',name:'Standing Curl',sets:3,target:'8–12 reps',type:'w',note:'No swinging. Lower slow.'},
+    {id:'a4',name:'Hammer Curl',sets:3,target:'10–12 reps',type:'w',note:'Palms facing each other — builds arm thickness.'},
+    {id:'a5',name:'Plank',sets:3,target:'30–60 sec',type:'t',note:'Hold a straight line. Log the seconds you held.'},
+  ]},
+  B:{ glyph:'&#9906;', label:'DAY B', sub:'Legs · Back · Core', exercises:[
+    {id:'b1',name:'Goblet Squat',sets:3,target:'10–12 reps',type:'w',note:'Hold one dumbbell at your chest. Sit back and down.'},
+    {id:'b2',name:'Romanian Deadlift',sets:3,target:'10–12 reps',type:'w',note:'Hinge at the hips, slight knee bend. Feel the hamstrings stretch.'},
+    {id:'b3',name:'Bent-Over Row',sets:3,target:'8–12 reps',type:'w',note:'The big back builder. Pull to your ribs, squeeze.'},
+    {id:'b4',name:'Shoulder Press',sets:3,target:'8–12 reps',type:'w',note:'Press overhead, control the descent.'},
+    {id:'b5',name:'Weighted Russian Twist',sets:3,target:'20 total',type:'wt',note:'Hold a dumbbell, rotate side to side. Log total touches.'},
+  ]},
+  C:{ glyph:'&#10017;', label:'DAY C', sub:'Chest · Biceps · Core', exercises:[
+    {id:'c1',name:'Squeeze Press',sets:3,target:'10–12 reps',type:'w',note:'Dumbbells pressed together the whole way — hammers the inner chest.'},
+    {id:'c2',name:'Push-Ups',sets:3,target:'max reps',type:'r',note:'Bodyweight. Go to honest failure each set.'},
+    {id:'c3',name:'Seated / Incline Curl',sets:3,target:'10–12 reps',type:'w',note:'Lean back on a bench if you have one; otherwise standing alternating curls.'},
+    {id:'c4',name:'Concentration Curl',sets:3,target:'12 reps',type:'w',note:'Elbow braced on inner thigh. Strict, slow.'},
+    {id:'c5',name:'Lying Leg Raise',sets:3,target:'12–15 reps',type:'r',note:'Bodyweight. Lower legs slow, don\'t let them touch.'},
+  ]},
+};
+
+let currentDay = 'A';
+
+/* ---------- last-session lookup for progressive overload ---------- */
+function lastFor(exId){
+  const s = loadSessions();
+  for(let i=s.length-1;i>=0;i--){
+    if(s[i].entries[exId] && s[i].entries[exId].length) return s[i].entries[exId];
+  }
+  return null;
+}
+function bestWeight(entry){
+  if(!entry) return null;
+  return Math.max(...entry.map(x => parseFloat(x.w)||0));
+}
+
+/* ---------- render day buttons ---------- */
+function renderDays(){
+  const el = document.getElementById('days');
+  el.innerHTML = '';
+  Object.keys(PROGRAM).forEach(k=>{
+    const d = PROGRAM[k];
+    const b = document.createElement('button');
+    b.className = 'day-btn'+(k===currentDay?' active':'');
+    b.innerHTML = `<span class="glyph">${d.glyph}</span><span class="lbl">${d.label}</span><small>${d.sub}</small>`;
+    b.onclick = ()=>{ currentDay=k; renderDays(); renderCards(); };
+    el.appendChild(b);
+  });
+}
+
+/* ---------- render exercise cards ---------- */
+function renderCards(){
+  const el = document.getElementById('cards');
+  el.innerHTML = '';
+  PROGRAM[currentDay].exercises.forEach(ex=>{
+    const last = lastFor(ex.id);
+    const card = document.createElement('div');
+    card.className = 'ex'+(ex.type==='r'?' bw':'');
+    let lastTxt = '';
+    if(last){
+      const parts = last.map(s=>{
+        if(ex.type==='t') return `${s.r}s`;
+        if(ex.type==='r') return `${s.r}`;
+        return `${s.w||'–'}×${s.r||'–'}`;
+      });
+      lastTxt = `<div class="last">&#10022; Last: <b>${parts.join('  ·  ')}</b></div>`;
+    }
+    let rows = '';
+    for(let i=1;i<=ex.sets;i++){
+      const repPh = ex.type==='t' ? 'sec' : 'reps';
+      const wField = (ex.type==='w'||ex.type==='wt')
+        ? `<div class="field w"><input inputmode="decimal" data-ex="${ex.id}" data-set="${i}" data-k="w" placeholder="wt"><span class="unit">lb</span></div>` : '';
+      rows += `<div class="set-row" data-row="${ex.id}-${i}">
+        <div class="set-no">${i}</div>
+        ${wField}
+        <div class="field r"><input inputmode="numeric" data-ex="${ex.id}" data-set="${i}" data-k="r" placeholder="${repPh}"><span class="unit">${repPh}</span></div>
+      </div>`;
+    }
+    card.innerHTML = `
+      <div class="ex-head">
+        <span class="ex-name">${ex.name}</span>
+        <span class="ex-target">${ex.target}</span>
+      </div>
+      <div class="ex-note">${ex.note}</div>
+      ${lastTxt}
+      <div class="sets">${rows}</div>`;
+    el.appendChild(card);
+  });
+  attachBeatWatchers();
+}
+
+/* highlight a set row green when its weight beats last session's best */
+function attachBeatWatchers(){
+  document.querySelectorAll('input[data-k="w"]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const ex = inp.dataset.ex;
+      const best = bestWeight(lastFor(ex));
+      const row = inp.closest('.set-row');
+      const v = parseFloat(inp.value)||0;
+      if(best!==null && v>best && v>0) row.classList.add('beaten');
+      else row.classList.remove('beaten');
+    });
+  });
+}
+
+/* ---------- save session ---------- */
+function inscribe(){
+  const entries = {};
+  let any = false;
+  PROGRAM[currentDay].exercises.forEach(ex=>{
+    const sets = [];
+    for(let i=1;i<=ex.sets;i++){
+      const wEl = document.querySelector(`input[data-ex="${ex.id}"][data-set="${i}"][data-k="w"]`);
+      const rEl = document.querySelector(`input[data-ex="${ex.id}"][data-set="${i}"][data-k="r"]`);
+      const w = wEl ? wEl.value.trim() : '';
+      const r = rEl ? rEl.value.trim() : '';
+      if(w || r){ sets.push({w,r}); any = true; }
+    }
+    if(sets.length) entries[ex.id] = sets;
+  });
+  if(!any){ toast('Nothing inscribed — log a set first'); return; }
+  const s = loadSessions();
+  s.push({ date: Date.now(), day: currentDay, entries });
+  saveSessions(s);
+  clearInputs();
+  renderCards();
+  renderLog();
+  toast('Session inscribed &#10022;');
+}
+
+function clearInputs(){ document.querySelectorAll('.sets input').forEach(i=>{i.value='';i.closest('.set-row').classList.remove('beaten');}); }
+
+/* ---------- render log ---------- */
+function fmtDate(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+
+         d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+}
+function exById(id){
+  for(const k in PROGRAM){ const f = PROGRAM[k].exercises.find(e=>e.id===id); if(f) return f; }
+  return null;
+}
+function renderLog(){
+  const el = document.getElementById('log');
+  const s = loadSessions().slice().reverse();
+  if(!s.length){ el.innerHTML = '<div class="empty">No labors recorded yet. The pages await.</div>'; return; }
+  el.innerHTML = '';
+  s.forEach((sess, ri)=>{
+    const realIdx = loadSessions().length - 1 - ri;
+    const d = PROGRAM[sess.day];
+    let lines = '';
+    Object.keys(sess.entries).forEach(exId=>{
+      const ex = exById(exId);
+      if(!ex) return;
+      const sets = sess.entries[exId].map(x=>{
+        if(ex.type==='t') return `${x.r}s`;
+        if(ex.type==='r') return `${x.r}`;
+        return `${x.w||'–'}×${x.r||'–'}`;
+      }).join('  ·  ');
+      lines += `<div class="log-line"><span>${ex.name}</span><span>${sets}</span></div>`;
+    });
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML = `
+      <div class="log-top">
+        <span class="log-day">${d.label} — ${d.sub}</span>
+        <span class="log-date">${fmtDate(sess.date)} <button class="del" data-i="${realIdx}" title="delete">&times;</button></span>
+      </div>${lines}`;
+    el.appendChild(entry);
+  });
+  el.querySelectorAll('.del').forEach(b=>{
+    b.onclick = ()=>{
+      const idx = parseInt(b.dataset.i,10);
+      const arr = loadSessions(); arr.splice(idx,1); saveSessions(arr);
+      renderCards(); renderLog();
+      toast('Entry struck from the record');
+    };
+  });
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.innerHTML = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+document.getElementById('saveBtn').onclick = inscribe;
+document.getElementById('clearBtn').onclick = ()=>{ clearInputs(); toast('Inputs cleared'); };
+
+renderDays();
+renderCards();
+renderLog();
+</script>
+</body>
+</html>
